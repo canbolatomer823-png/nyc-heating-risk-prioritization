@@ -86,8 +86,8 @@
 - `OK` AWS env file: <project-root>/deploy/aws.env (286 bytes)
 - `OK` AWS account id: REDACTED_AWS_ACCOUNT_ID
 - `OK` IRSA role ARN: arn:aws:iam::REDACTED_AWS_ACCOUNT_ID:role/nyc-heat-risk-irsa
-- `OK` AWS credentials: /Users/omer/.aws/credentials
-- `OK` AWS config: /Users/omer/.aws/config
+- `OK` AWS credentials: ~/.aws/credentials
+- `OK` AWS config: ~/.aws/config
 - `OK` docker CLI: /usr/local/bin/docker
 - `OK` docker daemon: 29.4.0
 - `OK` kubectl: /usr/local/bin/kubectl

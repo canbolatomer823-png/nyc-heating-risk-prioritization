@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Bootstrap NYC heat risk AWS resources using boto3.")
     parser.add_argument(
         "--env-file",
-        default="projects/nyc-heat-risk/deploy/aws.env",
+        default="deploy/aws.env",
         help="Path to deploy env file.",
     )
     parser.add_argument(

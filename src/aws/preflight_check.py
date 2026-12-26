@@ -18,7 +18,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run AWS preflight checks for the heat risk deployment.")
     parser.add_argument(
         "--env-file",
-        default="projects/nyc-heat-risk/deploy/aws.env",
+        default="deploy/aws.env",
         help="Path to deploy env file.",
     )
     parser.add_argument(
@@ -158,7 +158,7 @@ def main() -> None:
     except ModuleNotFoundError as exc:
         raise SystemExit(
             "Missing AWS Python dependencies. Run this script with the project virtualenv, "
-            "for example `./.venv/bin/python projects/nyc-heat-risk/src/aws/preflight_check.py ...`."
+            "for example `python3 src/aws/preflight_check.py ...`."
         ) from exc
 
     aws_errors = (NoCredentialsError, BotoCoreError, ClientError)

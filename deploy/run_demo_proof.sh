@@ -6,9 +6,11 @@ PROJECT_ROOT_FROM_SCRIPT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEFAULT_ROOT="$(cd "$PROJECT_ROOT_FROM_SCRIPT/../.." && pwd)"
 
 ROOT="${1:-$DEFAULT_ROOT}"
-PROJECT_ROOT="$ROOT/projects/nyc-heat-risk"
+PROJECT_ROOT="$PROJECT_ROOT_FROM_SCRIPT"
 PYTHON_BIN="$ROOT/.venv/bin/python"
-UVICORN_BIN="$ROOT/.venv/bin/uvicorn"
+if [[ ! -x "$PYTHON_BIN" ]]; then
+  PYTHON_BIN="$(command -v python3)"
+fi
 OUT_DIR="${DEMO_OUT_DIR:-$PROJECT_ROOT/reports/demo_proof}"
 PORT="${PORT:-$("$PYTHON_BIN" - <<'PY'
 import socket
@@ -97,9 +99,9 @@ cat >"$OUT_DIR/score_payload.json" <<'JSON'
 }
 JSON
 
-cd "$ROOT"
+cd "$PROJECT_ROOT"
 
-"$UVICORN_BIN" api.app:app \
+"$PYTHON_BIN" -m uvicorn api.app:app \
   --app-dir "$PROJECT_ROOT/src" \
   --host 127.0.0.1 \
   --port "$PORT" >"$OUT_DIR/api.log" 2>&1 &

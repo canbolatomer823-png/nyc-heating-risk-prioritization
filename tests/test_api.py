@@ -53,6 +53,7 @@ def to_native(value):
     return value
 
 
+@unittest.skipUnless(FINAL_DENSE_PANEL_PATH.exists(), "needs the local data window, which is not in the repository")
 class ApiIntegrationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

@@ -125,17 +125,17 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--complaints-path",
-        default="projects/nyc-heat-risk/data/raw/hpd_complaints_and_problems_heat.csv",
+        default="data/raw/hpd_complaints_and_problems_heat.csv",
         help="CSV path for the filtered HPD complaints and problems extract.",
     )
     parser.add_argument(
         "--output-dir",
-        default="projects/nyc-heat-risk/data/raw",
+        default="data/raw",
         help="Directory where linked HPD CSV files will be written.",
     )
     parser.add_argument(
         "--manifest",
-        default="projects/nyc-heat-risk/data/raw/linked_download_manifest.json",
+        default="data/raw/linked_download_manifest.json",
         help="Manifest path for linked dataset downloads.",
     )
     parser.add_argument(

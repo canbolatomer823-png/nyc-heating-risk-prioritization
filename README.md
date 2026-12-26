@@ -1,94 +1,74 @@
-# NYC Heating Complaint Risk Prioritization
+# NYC heating-complaint risk
 
-Portfolio-ready data science project by **Omer Canbolat**.
+<img src="docs/images/34-of-50.png" width="100%" alt="On an average day, 34 of the 50 buildings at the top of the model's list had a heating complaint the next day. A simple rule finds 31 and a random pick finds 1. New York City, October 2025 to April 2026.">
 
-This project uses official NYC 311, HPD, NOAA and Census CRE data to predict which residential buildings have higher next-day heating / hot-water complaint risk, then converts the prediction into an interpretable inspection priority list.
+Between October 2024 and May 2025, New York City logged 282,296 complaint records about missing heat or hot water. Inspectors cannot visit every building. This project answers one question at the end of each day: **which 50 buildings should they check tomorrow?**
 
-## Project Goal
+The model ranks 36,170 buildings by the risk of a complaint the next day. It uses open data on complaints, buildings, violations, weather and neighbourhoods.
 
-City inspection capacity is limited. Inspectors cannot visit every building at the same time, so the practical decision question is:
+## Results
 
-**Which buildings should be checked first tomorrow?**
+Buildings with a complaint the next day, among 50 picked each day (daily average):
 
-This repository is a decision-support prototype. It does **not** claim to eliminate complaints or automate enforcement decisions.
+| | Next season<br>Oct 2025 to Apr 2026, 207 days | Spring test<br>Apr to May 2025, 49 days |
+|:--|--:|--:|
+| **Model** | **34.5** | 13.7 |
+| Simple rule: most complaints today | 30.9 | **19.5** |
+| Random pick | 1.3 | 0.3 |
+| ROC-AUC of the model | 0.81 | 0.80 |
 
-## What Is Included
+**Next season.** The model was not retrained. It found 3.6 more buildings a day than the simple rule (95% interval 2.5 to 4.7) and was ahead on 78% of the days.
 
-- Python source code for ETL, modeling, reporting, API serving and AWS helper workflows.
-- Statistical modeling layer: calibrated logistic ranking, ANOVA, Negative Binomial, GEE and GLMM-style diagnostics.
-- FastAPI scoring API and Docker packaging.
-- SQL appendix for analytics / reporting schemas.
-- Kubernetes manifests and safe AWS deployment helper examples.
-- Portfolio assets: project presentation, brochure, one-page summary and start guide.
-- Evidence reports: model card, data card, final audit and demo proof.
+**Spring.** The simple rule is better. The model learned from October to February, and by April its inputs look different. The drift report shows the biggest shifts in temperature (PSI 5.7) and in each building's running complaint total (PSI 2.0). In spring I would use the simple rule or retrain the model.
 
-## What Is Excluded
+<img src="docs/images/hits-by-month.png" width="100%" alt="Monthly averages for the model and the simple rule from October to April. The gap is widest in January, 41 against 34. In April both find 25.">
 
-For safety and size reasons, this public repository intentionally excludes:
+Full comparison: [`reports/simple_rule_comparison.md`](reports/simple_rule_comparison.md). Code: [`compare_simple_rule.py`](src/reporting/compare_simple_rule.py).
 
-- raw data files
-- generated dense panels
-- trained model binaries
-- local SQLite lookup artifacts
-- `.env` files
-- AWS credentials
-- Supabase credentials
-- generated kubeconfig files
-- full local output folders
+## How it works
 
-## Key Results
+1. **Collect** 311 and HPD complaints, building records, violations, NOAA weather and Census data.
+2. **Build one table** with a row for every building and day: 8.8 million rows for the first season.
+3. **Fit a logistic regression** with 46 inputs and calibrate it with Platt scaling, so a score can be read as a probability.
+4. **Publish a daily list** of 50 buildings with the reasons behind each score. A FastAPI service in Docker returns the list and scores new records. It also ran briefly on AWS (S3, ECR, EKS).
 
-- Complaint records: `282,296`
-- Unique buildings: `36,170`
-- Dense building-day rows: `8.79M`
-- Mean Precision@50: `0.274`
-- Lift@50: `47.3x`
-- Out-of-time Mean Precision@50: `0.689`
-- Final audit: `READY`, `0 fail`, `0 warn`
+## How I checked it
 
-## Main Methods
+| Check | What was done |
+|:--|:--|
+| Time order | Trained on October to February, calibrated and tuned on February to April, tested on April and May |
+| Monthly backtest | Five folds from January to May 2025, each trained only on earlier months |
+| Next season | 8.3 million new rows scored without retraining |
+| Leakage | A column that copied the target was kept out. Violations count only from the day they were issued |
+| Drift | Population stability index (PSI) between the training and test periods |
+| Fairness | Compared by borough and neighbourhood vulnerability. At the 0.2 threshold the model catches 18% of next-day complaints in the Bronx and 10% in Brooklyn |
 
-- **Logistic regression:** primary model for next-day 0/1 complaint risk and operational ranking.
-- **ANOVA:** tests whether average complaint levels differ by month / season.
-- **Negative Binomial:** supports count-style complaint volume interpretation.
-- **GEE / GLMM diagnostics:** checks repeated-building panel structure; not the primary decision model.
-- **Calibration / backtesting / out-of-time validation:** checks whether scores remain useful beyond one split.
+## Limits
 
-## Repository Map
+- A complaint is not the same as a heating failure. Some tenants never call.
+- The data cover only buildings with at least one complaint in the season.
+- The list is meant for planning visits. It should not trigger fines or decide anything about tenants.
+- Raw data and model files are not in this repository because of their size.
 
-```text
-src/                 Python ETL, modeling, reporting, API and AWS helper code
-tests/               Unit tests for API, reporting, audit and deployment proof helpers
-sql/                 Analytics and reporting SQL appendix
-k8s/                 Kubernetes manifests
-deploy/              Safe deployment docs, examples and helper scripts
-reports/             Portfolio-safe evidence reports
-portfolio_assets/    Presentation, brochure and one-page summary PDFs
-```
-
-## How To Review
-
-Start here:
-
-1. Open `portfolio_assets/NYC_Heating_Risk_Baslangic_Rehberi_Omer_Canbolat.pdf`.
-2. Open `portfolio_assets/NYC_Heating_Risk_Final_Sunum_Public_Omer_Canbolat.pdf`.
-3. Open `portfolio_assets/NYC_Heating_Risk_Brosur_Omer_Canbolat.pdf`.
-4. For technical proof, review `reports/final_project_audit.md`, `reports/model_card.md` and `reports/data_card.md`.
-
-## Local Development Notes
-
-The original full local project uses generated artifacts under `data/windows/...`, which are not committed here because they are large. To fully retrain or reproduce the final data window, the ETL scripts must be run against the official public data sources and the generated artifacts must be rebuilt locally.
-
-Typical local commands in the full workspace:
+## Run it
 
 ```bash
-make train
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 make test
-make final-audit
-make class-demo-check
-make serve
 ```
 
-## CV Summary
+Use Python 3.9 to 3.12, because scikit-learn is pinned to 1.4. Tests that need the full data are skipped. To rebuild the data, follow [`src/etl/README.md`](src/etl/README.md), then run `make train` and `make serve`.
 
-Built a reproducible data science prototype using NYC 311, HPD, NOAA and Census CRE data to predict next-day heating/hot-water complaint risk at building-day level. Developed calibrated logistic ranking, ANOVA, Negative Binomial diagnostics, validation/backtesting reports, FastAPI scoring API, Dockerized demo and AWS deployment proof workflow.
+## Repository
+
+| Folder | Contents |
+|:--|:--|
+| [`src/etl`](src/etl) | Downloads and the building-day table |
+| [`src/modeling`](src/modeling) | Inputs, model, backtest and statistical checks |
+| [`src/reporting`](src/reporting) | Daily list, simple-rule comparison, drift and fairness reports |
+| [`src/api`](src/api) | FastAPI service |
+| [`reports`](reports) | [Model card](reports/model_card.md), [data card](reports/data_card.md) and comparison tables |
+| [`portfolio_assets`](portfolio_assets) | Slides and a brochure in Turkish |
+
+Built by [Ömer Canbolat](https://github.com/canbolatomer823-png), final-year statistics student at Ankara University.

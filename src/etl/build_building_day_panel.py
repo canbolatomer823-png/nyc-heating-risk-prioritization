@@ -261,32 +261,32 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--complaints",
-        default="projects/nyc-heat-risk/data/raw/hpd_complaints_and_problems_heat.csv",
+        default="data/raw/hpd_complaints_and_problems_heat.csv",
         help="Path to the HPD complaints and problems heat extract.",
     )
     parser.add_argument(
         "--buildings",
-        default="projects/nyc-heat-risk/data/raw/hpd_buildings_linked.csv",
+        default="data/raw/hpd_buildings_linked.csv",
         help="Path to the linked HPD buildings extract. Falls back to the sample file if missing.",
     )
     parser.add_argument(
         "--registrations",
-        default="projects/nyc-heat-risk/data/raw/hpd_registrations_linked.csv",
+        default="data/raw/hpd_registrations_linked.csv",
         help="Path to the linked HPD registrations extract. Falls back to the sample file if missing.",
     )
     parser.add_argument(
         "--violations",
-        default="projects/nyc-heat-risk/data/raw/hpd_violations_linked.csv",
+        default="data/raw/hpd_violations_linked.csv",
         help="Path to the linked HPD violations extract. Falls back to the sample file if missing.",
     )
     parser.add_argument(
         "--output",
-        default="projects/nyc-heat-risk/data/processed/building_day_heat_panel.csv",
+        default="data/processed/building_day_heat_panel.csv",
         help="Output CSV path for the first building-day panel.",
     )
     parser.add_argument(
         "--heat-sensor",
-        default="projects/nyc-heat-risk/data/raw/hpd_heat_sensor_program.csv",
+        default="data/raw/hpd_heat_sensor_program.csv",
         help="Path to the HPD Heat Sensor Program extract.",
     )
     return parser.parse_args()
@@ -301,9 +301,9 @@ def main() -> None:
     args = parse_args()
 
     complaints_rows = read_csv(Path(args.complaints))
-    building_rows = read_csv(resolve_fallback(args.buildings, "projects/nyc-heat-risk/data/raw/hpd_buildings_sample.csv"))
-    registration_rows = read_csv(resolve_fallback(args.registrations, "projects/nyc-heat-risk/data/raw/hpd_registrations_sample.csv"))
-    violation_rows = read_csv(resolve_fallback(args.violations, "projects/nyc-heat-risk/data/raw/hpd_violations_heat_sample.csv"))
+    building_rows = read_csv(resolve_fallback(args.buildings, "data/raw/hpd_buildings_sample.csv"))
+    registration_rows = read_csv(resolve_fallback(args.registrations, "data/raw/hpd_registrations_sample.csv"))
+    violation_rows = read_csv(resolve_fallback(args.violations, "data/raw/hpd_violations_heat_sample.csv"))
     heat_sensor_rows = read_csv(Path(args.heat_sensor))
 
     building_index = index_by_field(building_rows, "buildingid")

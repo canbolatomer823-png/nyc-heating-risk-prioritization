@@ -17,12 +17,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Write a kubeconfig for the NYC heat risk EKS cluster.")
     parser.add_argument(
         "--env-file",
-        default="projects/nyc-heat-risk/deploy/aws.env",
+        default="deploy/aws.env",
         help="Path to deploy env file.",
     )
     parser.add_argument(
         "--output",
-        default="projects/nyc-heat-risk/deploy/generated-kubeconfig.yaml",
+        default="deploy/generated-kubeconfig.yaml",
         help="Output kubeconfig path.",
     )
     parser.add_argument(

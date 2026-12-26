@@ -79,7 +79,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Download official 2024 Census CRE tract-level data for NYC boroughs.")
     parser.add_argument(
         "--output",
-        default="projects/nyc-heat-risk/data/raw/census_cre_nyc_tract_2024.csv",
+        default="data/raw/census_cre_nyc_tract_2024.csv",
         help="CSV output path.",
     )
     return parser.parse_args()

@@ -183,12 +183,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-dir",
-        default="projects/nyc-heat-risk/data/raw",
+        default="data/raw",
         help="Directory where downloaded files will be written.",
     )
     parser.add_argument(
         "--manifest",
-        default="projects/nyc-heat-risk/data/raw/download_manifest.json",
+        default="data/raw/download_manifest.json",
         help="Path for the JSON download manifest.",
     )
     parser.add_argument(

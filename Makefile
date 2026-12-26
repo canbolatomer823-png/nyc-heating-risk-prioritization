@@ -1,7 +1,8 @@
 PROJECT_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 WORKSPACE_ROOT := $(abspath $(PROJECT_DIR)/../..)
-PYTHON := $(WORKSPACE_ROOT)/.venv/bin/python
-UVICORN := $(WORKSPACE_ROOT)/.venv/bin/uvicorn
+# Uses the shared workspace environment when it exists, otherwise the active Python.
+PYTHON ?= $(if $(wildcard $(WORKSPACE_ROOT)/.venv/bin/python),$(WORKSPACE_ROOT)/.venv/bin/python,python3)
+UVICORN ?= $(PYTHON) -m uvicorn
 R_SCRIPT := /opt/homebrew/bin/Rscript
 ENV_FILE := $(PROJECT_DIR)/deploy/aws.env
 SUPABASE_ENV_FILE := $(PROJECT_DIR)/deploy/supabase.env
@@ -14,7 +15,7 @@ RECORD_LOOKUP_DB_PATH := $(FINAL_WINDOW_ROOT)/processed/record_lookup.sqlite
 OOT_WINDOW_ROOT := $(PROJECT_DIR)/data/windows/oot_heat_season_2025_10_01_2026_04_26
 OOT_MODELING_TABLE_PATH := $(OOT_WINDOW_ROOT)/processed/building_day_modeling_table.csv
 
-.PHONY: modeling-table record-lookup train priority serve smoke demo-proof class-demo-check test policy-sim fairness-report error-analysis uncertainty drift-report experiment-registry r-analysis oot-validation analysis-suite supabase-dry-run supabase-check supabase-publish portfolio-pack final-audit aws-live-proof aws-shutdown-proof statistical-refresh-start statistical-refresh-status deploy-day-status deploy-validate deploy-render tfvars aws-preflight aws-preflight-release aws-bootstrap ecr-login kubeconfig k8s-check release release-dry-run
+.PHONY: modeling-table record-lookup train priority serve smoke demo-proof test policy-sim simple-rule fairness-report error-analysis uncertainty drift-report experiment-registry r-analysis oot-validation analysis-suite supabase-dry-run supabase-check supabase-publish portfolio-pack final-audit aws-live-proof aws-shutdown-proof statistical-refresh-start statistical-refresh-status deploy-day-status deploy-validate deploy-render tfvars aws-preflight aws-preflight-release aws-bootstrap ecr-login kubeconfig k8s-check release release-dry-run
 
 modeling-table:
 	$(PYTHON) $(PROJECT_DIR)/src/modeling/build_modeling_table.py
@@ -44,14 +45,14 @@ smoke:
 demo-proof:
 	bash $(PROJECT_DIR)/deploy/run_demo_proof.sh $(WORKSPACE_ROOT)
 
-class-demo-check:
-	bash $(PROJECT_DIR)/deploy/run_class_demo_check.sh
-
 test:
 	$(PYTHON) -m unittest discover -s $(PROJECT_DIR)/tests -p 'test_*.py'
 
 policy-sim:
 	$(PYTHON) $(PROJECT_DIR)/src/reporting/simulate_inspection_policies.py
+
+simple-rule:
+	$(PYTHON) $(PROJECT_DIR)/src/reporting/compare_simple_rule.py
 
 fairness-report:
 	$(PYTHON) $(PROJECT_DIR)/src/reporting/build_subgroup_fairness_report.py

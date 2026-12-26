@@ -79,7 +79,7 @@ Kontrol et:
 ## 5. Artifact'leri S3'e bas
 
 ```bash
-./.venv/bin/python <project-root>/src/aws/publish_artifacts.py \
+python3 <project-root>/src/aws/publish_artifacts.py \
   --bucket YOUR_BUCKET \
   --prefix nyc-heat-risk/latest \
   --project-root <project-root>

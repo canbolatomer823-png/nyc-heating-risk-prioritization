@@ -20,7 +20,7 @@ Bu repo secrets tutmaz. AWS erişimini kendi makinede standart dosyalarla ver:
 Örneği kopyala:
 
 ```bash
-cp projects/nyc-heat-risk/deploy/aws.env.example projects/nyc-heat-risk/deploy/aws.env
+cp deploy/aws.env.example deploy/aws.env
 ```
 
 Sonra şu alanları doldur:
@@ -43,26 +43,26 @@ Not:
 ## 2. Önce doğrula
 
 ```bash
-./.venv/bin/python projects/nyc-heat-risk/src/aws/validate_deploy_env.py \
-  --env-file projects/nyc-heat-risk/deploy/aws.env
+python3 src/aws/validate_deploy_env.py \
+  --env-file deploy/aws.env
 ```
 
 ## 3. Render et
 
 ```bash
-./.venv/bin/python projects/nyc-heat-risk/src/aws/render_deployment_assets.py \
-  --env-file projects/nyc-heat-risk/deploy/aws.env \
-  --project-root projects/nyc-heat-risk \
-  --output-dir projects/nyc-heat-risk/deploy/rendered
+python3 src/aws/render_deployment_assets.py \
+  --env-file deploy/aws.env \
+  --project-root . \
+  --output-dir deploy/rendered
 ```
 
 ## 4. Çıktılar
 
 Render sonrası burada oluşur:
 
-- `projects/nyc-heat-risk/deploy/rendered/k8s/`
-- `projects/nyc-heat-risk/deploy/rendered/sql/04_athena_external_tables.sql`
-- `projects/nyc-heat-risk/deploy/rendered/deployment-summary.md`
+- `deploy/rendered/k8s/`
+- `deploy/rendered/sql/04_athena_external_tables.sql`
+- `deploy/rendered/deployment-summary.md`
 
 Bu sayede placeholder’ları tek tek elle değiştirmek zorunda kalmazsın.
 
@@ -71,7 +71,7 @@ Bu sayede placeholder’ları tek tek elle değiştirmek zorunda kalmazsın.
 İstersen iki adımı birleştir:
 
 ```bash
-bash projects/nyc-heat-risk/deploy/prepare_deploy.sh
+bash deploy/prepare_deploy.sh
 ```
 
 Her dizinden çalışacak kısa yol:
@@ -90,15 +90,15 @@ Alanların AWS’te nereden bulunacağını görmek için:
 
 Ek araçlar:
 
-- `bash projects/nyc-heat-risk/deploy/configure_aws_env.sh --account-id 123456789012`
-- `./.venv/bin/python projects/nyc-heat-risk/src/aws/preflight_check.py --env-file projects/nyc-heat-risk/deploy/aws.env`
-- `./.venv/bin/python projects/nyc-heat-risk/src/aws/preflight_check.py --env-file projects/nyc-heat-risk/deploy/aws.env --require-docker --require-kubectl`
-- `./.venv/bin/python projects/nyc-heat-risk/src/aws/render_tfvars.py --env-file projects/nyc-heat-risk/deploy/aws.env`
-- `./.venv/bin/python projects/nyc-heat-risk/src/aws/bootstrap_stack.py --env-file projects/nyc-heat-risk/deploy/aws.env --write-env`
-- `./.venv/bin/python projects/nyc-heat-risk/src/aws/ecr_login.py --env-file projects/nyc-heat-risk/deploy/aws.env`
-- `./.venv/bin/python projects/nyc-heat-risk/src/aws/write_kubeconfig.py --env-file projects/nyc-heat-risk/deploy/aws.env --output projects/nyc-heat-risk/deploy/generated-kubeconfig.yaml`
-- `bash projects/nyc-heat-risk/deploy/run_local_smoke_test.sh`
-- `bash projects/nyc-heat-risk/deploy/check_k8s_manifests.sh`
+- `bash deploy/configure_aws_env.sh --account-id 123456789012`
+- `python3 src/aws/preflight_check.py --env-file deploy/aws.env`
+- `python3 src/aws/preflight_check.py --env-file deploy/aws.env --require-docker --require-kubectl`
+- `python3 src/aws/render_tfvars.py --env-file deploy/aws.env`
+- `python3 src/aws/bootstrap_stack.py --env-file deploy/aws.env --write-env`
+- `python3 src/aws/ecr_login.py --env-file deploy/aws.env`
+- `python3 src/aws/write_kubeconfig.py --env-file deploy/aws.env --output deploy/generated-kubeconfig.yaml`
+- `bash deploy/run_local_smoke_test.sh`
+- `bash deploy/check_k8s_manifests.sh`
 
 Not:
 

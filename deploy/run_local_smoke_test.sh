@@ -6,8 +6,12 @@ PROJECT_ROOT_FROM_SCRIPT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEFAULT_ROOT="$(cd "$PROJECT_ROOT_FROM_SCRIPT/../.." && pwd)"
 
 ROOT="${1:-$DEFAULT_ROOT}"
-PROJECT_ROOT="$ROOT/projects/nyc-heat-risk"
-PORT="${PORT:-$("$ROOT/.venv/bin/python" - <<'PY'
+PROJECT_ROOT="$PROJECT_ROOT_FROM_SCRIPT"
+PYTHON_BIN="$ROOT/.venv/bin/python"
+if [[ ! -x "$PYTHON_BIN" ]]; then
+  PYTHON_BIN="$(command -v python3)"
+fi
+PORT="${PORT:-$("$PYTHON_BIN" - <<'PY'
 import socket
 
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -20,21 +24,21 @@ FINAL_MODEL_BUNDLE="$FINAL_WINDOW_ROOT/models/logistic_regression_bundle.joblib"
 FINAL_SCORED_CSV="$FINAL_WINDOW_ROOT/processed/logistic_regression_scored.csv"
 FINAL_RECORD_LOOKUP_DB="$FINAL_WINDOW_ROOT/processed/record_lookup.sqlite"
 
-cd "$ROOT"
+cd "$PROJECT_ROOT"
 
 if [[ "${SMOKE_RETRAIN:-0}" == "1" || ! -f "$FINAL_MODEL_BUNDLE" || ! -f "$FINAL_SCORED_CSV" ]]; then
-  ./.venv/bin/python "$PROJECT_ROOT/src/modeling/logistic_regression_model.py" >/tmp/nhr-train.log
+  "$PYTHON_BIN" "$PROJECT_ROOT/src/modeling/logistic_regression_model.py" >/tmp/nhr-train.log
 fi
 
 if [[ ! -f "$FINAL_RECORD_LOOKUP_DB" ]]; then
-  ./.venv/bin/python "$PROJECT_ROOT/src/reporting/build_record_lookup_db.py" >/tmp/nhr-record-lookup.log
+  "$PYTHON_BIN" "$PROJECT_ROOT/src/reporting/build_record_lookup_db.py" >/tmp/nhr-record-lookup.log
 fi
 
 export NYC_HEAT_MODEL_BUNDLE="$FINAL_MODEL_BUNDLE"
 export NYC_HEAT_SCORED_CSV="$FINAL_SCORED_CSV"
 export NYC_HEAT_RECORD_LOOKUP_DB="$FINAL_RECORD_LOOKUP_DB"
 
-./.venv/bin/uvicorn api.app:app \
+"$PYTHON_BIN" -m uvicorn api.app:app \
   --app-dir "$PROJECT_ROOT/src" \
   --host 127.0.0.1 \
   --port "$PORT" >/tmp/nhr-api.log 2>&1 &

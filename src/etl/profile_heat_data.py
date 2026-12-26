@@ -121,17 +121,17 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Profile the current NYC heat-risk extracts and dense panel.")
     parser.add_argument(
         "--complaints",
-        default="projects/nyc-heat-risk/data/raw/hpd_complaints_and_problems_heat.csv",
+        default="data/raw/hpd_complaints_and_problems_heat.csv",
         help="Complaint extract path.",
     )
     parser.add_argument(
         "--dense-panel",
-        default="projects/nyc-heat-risk/data/processed/building_day_heat_panel_dense.csv",
+        default="data/processed/building_day_heat_panel_dense.csv",
         help="Dense panel path.",
     )
     parser.add_argument(
         "--output",
-        default="projects/nyc-heat-risk/reports/heat_data_profile.md",
+        default="reports/heat_data_profile.md",
         help="Markdown output path.",
     )
     return parser.parse_args()

@@ -19,7 +19,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Log Docker into ECR using boto3 credentials.")
     parser.add_argument(
         "--env-file",
-        default="projects/nyc-heat-risk/deploy/aws.env",
+        default="deploy/aws.env",
         help="Path to deploy env file.",
     )
     return parser.parse_args()

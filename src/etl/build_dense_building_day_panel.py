@@ -293,12 +293,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Expand the sparse complaint panel into a dense building-day panel.")
     parser.add_argument(
         "--input",
-        default="projects/nyc-heat-risk/data/processed/building_day_heat_panel.csv",
+        default="data/processed/building_day_heat_panel.csv",
         help="Sparse building-day panel path.",
     )
     parser.add_argument(
         "--output",
-        default="projects/nyc-heat-risk/data/processed/building_day_heat_panel_dense.csv",
+        default="data/processed/building_day_heat_panel_dense.csv",
         help="Dense building-day panel path.",
     )
     parser.add_argument(
@@ -313,12 +313,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--weather",
-        default="projects/nyc-heat-risk/data/processed/noaa_gsod_nyc_daily_summary.csv",
+        default="data/processed/noaa_gsod_nyc_daily_summary.csv",
         help="Optional NOAA daily weather summary CSV.",
     )
     parser.add_argument(
         "--cre",
-        default="projects/nyc-heat-risk/data/raw/census_cre_nyc_tract_2024.csv",
+        default="data/raw/census_cre_nyc_tract_2024.csv",
         help="Optional tract-level Census CRE CSV.",
     )
     return parser.parse_args()

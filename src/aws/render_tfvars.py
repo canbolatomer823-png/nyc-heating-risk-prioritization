@@ -15,12 +15,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render terraform.tfvars from deploy/aws.env values.")
     parser.add_argument(
         "--env-file",
-        default="projects/nyc-heat-risk/deploy/aws.env",
+        default="deploy/aws.env",
         help="Path to deploy env file.",
     )
     parser.add_argument(
         "--output",
-        default="projects/nyc-heat-risk/infra/terraform/terraform.tfvars",
+        default="infra/terraform/terraform.tfvars",
         help="Rendered terraform.tfvars output path.",
     )
     parser.add_argument(

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET_DIR="${1:-projects/nyc-heat-risk/deploy/rendered/k8s}"
+TARGET_DIR="${1:-deploy/rendered/k8s}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TMP_RENDERED="$(mktemp)"
 trap 'rm -f "$TMP_RENDERED"' EXIT

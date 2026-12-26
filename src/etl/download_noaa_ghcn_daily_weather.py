@@ -179,12 +179,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--date-to", required=True, help="Inclusive upper bound date in YYYY-MM-DD format.")
     parser.add_argument(
         "--station-output",
-        default="projects/nyc-heat-risk/data/raw/noaa_ghcn_nyc_station_daily.csv",
+        default="data/raw/noaa_ghcn_nyc_station_daily.csv",
         help="Path for per-station filtered daily rows.",
     )
     parser.add_argument(
         "--summary-output",
-        default="projects/nyc-heat-risk/data/processed/noaa_ghcn_nyc_daily_summary.csv",
+        default="data/processed/noaa_ghcn_nyc_daily_summary.csv",
         help="Path for aggregated NYC daily weather summary.",
     )
     return parser.parse_args()

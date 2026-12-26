@@ -21,17 +21,17 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render NYC heat risk AWS deployment assets from a single env file.")
     parser.add_argument(
         "--env-file",
-        default="projects/nyc-heat-risk/deploy/aws.env",
+        default="deploy/aws.env",
         help="Path to the deployment env file.",
     )
     parser.add_argument(
         "--project-root",
-        default="projects/nyc-heat-risk",
+        default=".",
         help="Path to the NYC heat risk project root.",
     )
     parser.add_argument(
         "--output-dir",
-        default="projects/nyc-heat-risk/deploy/rendered",
+        default="deploy/rendered",
         help="Directory for rendered manifests and SQL.",
     )
     return parser.parse_args()
@@ -121,7 +121,7 @@ def write_summary(project_root: Path, output_dir: Path, values: dict[str, str]) 
         "## Next commands",
         "",
         "```bash",
-        f"./.venv/bin/python {publish_script} --bucket {values['ARTIFACT_BUCKET']} --prefix {values['ARTIFACT_PREFIX']} --project-root {project_root}",
+        f"python3 {publish_script} --bucket {values['ARTIFACT_BUCKET']} --prefix {values['ARTIFACT_PREFIX']} --project-root {project_root}",
         f"docker build -f {dockerfile} -t {values['ECR_REPOSITORY']}:{values['IMAGE_TAG']} {project_root}",
         f"docker tag {values['ECR_REPOSITORY']}:{values['IMAGE_TAG']} {image_uri}",
         f"kubectl apply -k {k8s_dir}",
