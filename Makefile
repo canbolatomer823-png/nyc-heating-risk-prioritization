@@ -15,7 +15,7 @@ RECORD_LOOKUP_DB_PATH := $(FINAL_WINDOW_ROOT)/processed/record_lookup.sqlite
 OOT_WINDOW_ROOT := $(PROJECT_DIR)/data/windows/oot_heat_season_2025_10_01_2026_04_26
 OOT_MODELING_TABLE_PATH := $(OOT_WINDOW_ROOT)/processed/building_day_modeling_table.csv
 
-.PHONY: modeling-table record-lookup train priority serve smoke demo-proof test policy-sim simple-rule fairness-report error-analysis uncertainty drift-report experiment-registry r-analysis oot-validation analysis-suite supabase-dry-run supabase-check supabase-publish portfolio-pack final-audit aws-live-proof aws-shutdown-proof statistical-refresh-start statistical-refresh-status deploy-day-status deploy-validate deploy-render tfvars aws-preflight aws-preflight-release aws-bootstrap ecr-login kubeconfig k8s-check release release-dry-run
+.PHONY: modeling-table record-lookup train priority serve smoke demo-proof test policy-sim simple-rule compare-xgboost calibration-check season-page fairness-report error-analysis uncertainty drift-report experiment-registry r-analysis oot-validation analysis-suite supabase-dry-run supabase-check supabase-publish portfolio-pack final-audit aws-live-proof aws-shutdown-proof statistical-refresh-start statistical-refresh-status deploy-day-status deploy-validate deploy-render tfvars aws-preflight aws-preflight-release aws-bootstrap ecr-login kubeconfig k8s-check release release-dry-run
 
 modeling-table:
 	$(PYTHON) $(PROJECT_DIR)/src/modeling/build_modeling_table.py
@@ -53,6 +53,15 @@ policy-sim:
 
 simple-rule:
 	$(PYTHON) $(PROJECT_DIR)/src/reporting/compare_simple_rule.py
+
+compare-xgboost:
+	$(PYTHON) $(PROJECT_DIR)/src/modeling/compare_xgboost.py
+
+calibration-check:
+	$(PYTHON) $(PROJECT_DIR)/src/reporting/check_calibration.py
+
+season-page:
+	$(PYTHON) $(PROJECT_DIR)/src/reporting/build_season_page.py
 
 fairness-report:
 	$(PYTHON) $(PROJECT_DIR)/src/reporting/build_subgroup_fairness_report.py

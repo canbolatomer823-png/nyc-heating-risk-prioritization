@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which 50 buildings should New York check tomorrow?</title>
+<meta name="description" content="A risk model picks 50 New York buildings every evening. Walk through 207 evenings it had never seen and check its picks against a simple rule.">
+<meta name="author" content="Ömer Canbolat">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Which 50 buildings should New York check tomorrow?">
+<meta property="og:description" content="A risk model picks 50 buildings every evening. Walk through 207 evenings it had never seen and check its picks against a simple rule.">
+<meta property="og:url" content="https://canbolatomer823-png.github.io/nyc-heating-risk-prioritization/">
+<meta property="og:image" content="https://canbolatomer823-png.github.io/nyc-heating-risk-prioritization/images/season-map.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9eef2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9eef2'/%3E%3Ccircle cx='11' cy='11' r='5' fill='%231f66c1'/%3E%3Ccircle cx='21.5' cy='21.5' r='4' fill='none' stroke='%231f66c1' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="https://www.linkedin.com/in/omer-canbolat">Ömer Canbolat</a>
+  <nav>
+    <a href="https://github.com/canbolatomer823-png/nyc-heating-risk-prioritization" data-t="code">Code</a>
+    <span class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+    </span>
+  </nav>
+</header>
+
+<main>
+  <h1 data-t="title">Which 50 buildings should New York check tomorrow?</h1>
+  <p class="lead" data-t="lead">Between October 2025 and April 2026, New York City logged 331,484 complaint records about missing heat or hot water. Inspectors cannot visit every building. At the end of each day, my model picks the 50 buildings most likely to have a complaint the next day. Below are 207 evenings from a season it had never seen.</p>
+
+  <section class="hero" aria-label="Season explorer">
+    <div class="readout">
+      <p class="when"><strong id="date"></strong> <span id="weather"></span></p>
+      <div class="tabs" role="group" aria-label="Whose picks to show">
+        <button type="button" class="tab model" data-method="model" aria-pressed="true">
+          <span class="who" data-t="model">My model</span>
+          <span class="score"><b id="model-hits"></b> <span data-t="of50">of 50</span></span>
+        </button>
+        <button type="button" class="tab rule" data-method="rule" aria-pressed="false">
+          <span class="who" data-t="rule">Simple rule</span>
+          <span class="score"><b id="rule-hits"></b> <span data-t="of50">of 50</span></span>
+        </button>
+      </div>
+    </div>
+
+    <figure class="map">
+      <canvas id="map" role="img" aria-label="Map of New York City drawn from its buildings, with the 50 picks of the chosen evening"></canvas>
+      <figcaption class="legend">
+        <span><i class="hit"></i><span data-t="hit">Complaint the next day</span></span>
+        <span><i class="miss"></i><span data-t="miss">No complaint</span></span>
+        <span><i class="other"></i><span data-t="other">Other buildings</span></span>
+      </figcaption>
+    </figure>
+
+    <div class="list">
+      <div class="cells" id="cells" aria-hidden="true"></div>
+      <p class="note" id="cells-note"></p>
+      <p class="note" id="day-note"></p>
+      <p class="note" data-t="ruleIs"></p>
+    </div>
+
+    <div class="season">
+      <div class="season-head">
+        <button type="button" id="play" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5v14l11-7z"/></svg><span id="play-label"></span></button>
+        <p data-t="seasonTitle"></p>
+      </div>
+      <div class="chart" id="chart">
+        <svg id="bars" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="cursor" id="cursor"></div>
+        <input type="range" id="day" min="0" step="1" aria-label="Evening">
+      </div>
+      <div class="months" id="months" aria-hidden="true"></div>
+      <p class="key"><span><i class="bar"></i><span data-t="keyModel"></span></span><span><i class="line"></i><span data-t="keyRule"></span></span></p>
+    </div>
+
+    <details class="table">
+      <summary data-t="tableOpen"></summary>
+      <div class="scroll"><table id="day-table"></table></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <h2 data-t="coldTitle"></h2>
+    <div>
+      <p data-t="cold"></p>
+      <table class="bands" id="bands"></table>
+      <p class="note" data-t="coldNote"></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 data-t="treeTitle"></h2>
+    <div>
+      <p data-t="tree"></p>
+      <table class="compare" id="compare"></table>
+      <p class="note" data-t="treeNote"></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 data-t="probTitle"></h2>
+    <div>
+      <p data-t="prob"></p>
+      <p class="key lines"><span><i class="line happened"></i><span data-t="happened"></span></span><span><i class="line published"></i><span data-t="published"></span></span><span><i class="line adjusted"></i><span data-t="adjusted"></span></span></p>
+      <svg class="monthly" id="monthly" role="img"></svg>
+      <p class="note" data-t="probNote"></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 data-t="testTitle"></h2>
+    <ul>
+      <li data-t="test1"></li>
+      <li data-t="test2"></li>
+      <li data-t="test3"></li>
+      <li data-t="test4"></li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2 data-t="bankTitle"></h2>
+    <div>
+      <p data-t="bank"></p>
+      <p class="links">
+        <a href="https://www.linkedin.com/in/omer-canbolat">LinkedIn</a>
+        <a href="https://github.com/canbolatomer823-png/nyc-heating-risk-prioritization" data-t="repo"></a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-t="foot"></p>
+</footer>
+
+<div class="tip" id="tip" role="status" hidden></div>
+
+<script src="season.js"></script>
+<script src="text.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
